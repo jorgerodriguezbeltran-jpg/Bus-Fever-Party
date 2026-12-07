@@ -27,9 +27,12 @@
 #define TABLERO_H
 
 #include <vector>
-#include <iostream>
 #include "Vehiculo.h"
 
+/**
+ * @class Tablero
+ * @brief Representa la cuadrícula donde se ubican y desplazan los vehículos.
+ */
 class Tablero {
 private:
     int filas;
@@ -37,79 +40,18 @@ private:
     std::vector<Vehiculo*> vehiculos;
 
 public:
-    Tablero(int f, int c) : filas(f), columnas(c) {}
+    Tablero(int f, int c);
+    ~Tablero();
 
-    ~Tablero() {
-        for (auto v : vehiculos) {
-            delete v;
-        }
-        vehiculos.clear();
-    }
+    int getFilas() const;
+    int getColumnas() const;
+    const std::vector<Vehiculo*>& getVehiculos() const;
 
-    int getFilas() const { return filas; }
-    int getColumnas() const { return columnas; }
-    const std::vector<Vehiculo*>& getVehiculos() const { return vehiculos; }
-
-    void agregarVehiculo(Vehiculo* v) {
-        vehiculos.push_back(v);
-    }
-
-    Vehiculo* buscarVehiculoPorId(int id) {
-        for (auto v : vehiculos) {
-            if (v->getId() == id) return v;
-        }
-        return nullptr;
-    }
-
-    // Comprueba si alguna posición (f, c) en la matriz está ocupada por un vehículo
-    bool hayVehiculoEn(int f, int c, Vehiculo* ignorar = nullptr) const {
-        for (auto v : vehiculos) {
-            if (v == ignorar) continue;
-
-            int vx = v->getPosX();
-            int vy = v->getPosY();
-            int vlargo = v->getLargo();
-            Orientacion ori = v->getOrientacion();
-
-            if (ori == Orientacion::HORIZONTAL) {
-                if (vx == f && c >= vy && c < vy + vlargo) return true;
-            } else {
-                if (vy == c && f >= vx && f < vx + vlargo) return true;
-            }
-        }
-        return false;
-    }
-
-    // Verifica que el camino desde la posición frontal del vehículo hasta la salida esté despejado
-    bool caminoDespejadoHastaSalida(Vehiculo* v) {
-        if (!v) return false;
-
-        int x = v->getPosX();
-        int y = v->getPosY();
-        int largo = v->getLargo();
-        Orientacion ori = v->getOrientacion();
-
-        if (ori == Orientacion::HORIZONTAL) {
-            for (int col = y + largo; col < columnas; ++col) {
-                if (hayVehiculoEn(x, col, v)) return false;
-            }
-        } else {
-            for (int fila = x + largo; fila < filas; ++fila) {
-                if (hayVehiculoEn(fila, y, v)) return false;
-            }
-        }
-        return true;
-    }
-
-    bool removerVehiculo(Vehiculo* v) {
-        for (auto it = vehiculos.begin(); it != vehiculos.end(); ++it) {
-            if (*it == v) {
-                vehiculos.erase(it);
-                return true;
-            }
-        }
-        return false;
-    }
+    void agregarVehiculo(Vehiculo* v);
+    Vehiculo* buscarVehiculoPorId(int id);
+    bool hayVehiculoEn(int f, int c, Vehiculo* ignorar = nullptr) const;
+    bool caminoDespejadoHastaSalida(Vehiculo* v) const;
+    bool removerVehiculo(Vehiculo* v);
 };
 
 #endif
