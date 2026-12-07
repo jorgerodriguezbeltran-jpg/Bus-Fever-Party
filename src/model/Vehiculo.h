@@ -6,7 +6,7 @@
 //   Samuel Tellez Caicedo | Código: 202540928 | samuel.tellez@correounivalle.edu.co
 //   Alejandro Murillo Renteria | Código: 202538979 | alejandro.murillo@correounivalle.edu.co
 //   Jorge Andres Rodriguez Beltran | Código: 202618237 | jorge.rodriguez.beltran@correounivalle.edu.co
-// Fecha: 02/11/2026
+// Fecha: 07/12/2026
 
 /*
   ==============================================================================
@@ -16,6 +16,7 @@
   - Servir de clase base abstracta para todos los vehículos de la cuadrícula.
   - Almacenar coordenadas, orientación, tamaño, color y cupo de pasajeros.
   - Controlar el incremento de pasajeros y determinar si el vehículo está lleno.
+  - Definir la interfaz polimórfica de tipo y bonificación por despacho.
 
   Colaboradores:
   - Enums (Orientacion, Color)
@@ -46,9 +47,11 @@ public:
     /**
      * @brief Constructor base de Vehiculo.
      */
-    Vehiculo(int idVal, int x, int y, int l, Orientacion o, Color c, int cap)
-        : id(idVal), posX(x), posY(y), largo(l), orientacion(o), color(c), capacidadMaxima(cap), pasajerosActuales(0) {}
+    Vehiculo(int idVal, int x, int y, int l, Orientacion o, Color c, int cap);
 
+    /**
+     * @brief Destructor virtual por defecto para asegurar liberación polimórfica.
+     */
     virtual ~Vehiculo() = default;
 
     /**
@@ -57,43 +60,40 @@ public:
     virtual std::string getType() const = 0;
 
     /**
+     * @brief Calcula la bonificación de puntaje polimórfica al despachar el vehículo.
+     */
+    virtual int calcularBonificacion() const = 0;
+
+    /**
      * @brief Incrementa el conteo de pasajeros si hay espacio libre.
      * @return true si se pudo abordar, false si ya estaba lleno.
      */
-    bool abordarPasajero() {
-        if (!estaLleno()) {
-            pasajerosActuales++;
-            return true;
-        }
-        return false;
-    }
+    bool abordarPasajero();
 
     /**
      * @brief Revisa si el vehículo alcanzó su capacidad máxima.
      */
-    bool estaLleno() const {
-        return pasajerosActuales >= capacidadMaxima;
-    }
+    bool estaLleno() const;
 
     // --- Getters Principales ---
-    int getId() const { return id; }
-    Color getColor() const { return color; }
-    int getPosX() const { return posX; }
-    int getPosY() const { return posY; }
-    int getLargo() const { return largo; }
-    Orientacion getOrientacion() const { return orientacion; }
-    int getPasajerosActuales() const { return pasajerosActuales; }
-    int getCapacidadMaxima() const { return capacidadMaxima; }
+    int getId() const;
+    Color getColor() const;
+    int getPosX() const;
+    int getPosY() const;
+    int getLargo() const;
+    Orientacion getOrientacion() const;
+    int getPasajerosActuales() const;
+    int getCapacidadMaxima() const;
 
     // --- Métodos Alias (compatibilidad directa con JuegoView) ---
-    int getX() const { return posX; }
-    int getY() const { return posY; }
-    int getCapacidad() const { return capacidadMaxima; }
-    int getPasajerosAbordo() const { return pasajerosActuales; }
+    int getX() const;
+    int getY() const;
+    int getCapacidad() const;
+    int getPasajerosAbordo() const;
 
     // --- Setters ---
-    void setPosX(int x) { posX = x; }
-    void setPosY(int y) { posY = y; }
+    void setPosX(int x);
+    void setPosY(int y);
 };
 
 #endif

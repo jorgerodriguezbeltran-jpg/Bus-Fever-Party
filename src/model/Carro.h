@@ -6,7 +6,7 @@
 //   Samuel Tellez Caicedo | Código: 202540928 | samuel.tellez@correounivalle.edu.co
 //   Alejandro Murillo Renteria | Código: 202538979 | alejandro.murillo@correounivalle.edu.co
 //   Jorge Andres Rodriguez Beltran | Código: 202618237 | jorge.rodriguez.beltran@correounivalle.edu.co
-// Fecha: 02/11/2026
+// Fecha: 07/12/2026
 
 /*
   ==============================================================================
@@ -14,7 +14,8 @@
   ==============================================================================
   Responsabilidades:
   - Representar un automóvil estándar en el juego.
-  - Concretar sus dimensiones fijas (largo 2) y capacidad predeterminada.
+  - Concretar sus dimensiones fijas (largo 2) y capacidad predeterminada (2).
+  - Calcular bonificación polimórfica por despacho de carro completo.
 
   Colaboradores:
   - Vehiculo (Clase padre)
@@ -32,12 +33,10 @@
  */
 class Carro : public Vehiculo {
 public:
-    Carro(int id, int x, int y, Orientacion o, Color c)
-        : Vehiculo(id, x, y, 2, o, c, 2) {}
+    Carro(int id, int x, int y, Orientacion o, Color c);
 
-    std::string getType() const override {
-        return "Carro";
-    }
+    std::string getType() const override;
+    int calcularBonificacion() const override;
 };
 
 #endif
