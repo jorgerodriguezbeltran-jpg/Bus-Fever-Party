@@ -1,14 +1,4 @@
-// Curso: Fundamentos de Programación Orientada a Objetos
-// Archivo: JuegoModel.cpp
-// Autores:
-//   Samuel Martinez Muñoz | Código: 202535015 | samuel.martinez.munoz@correounivalle.edu.co
-//   Sofia Montealegre Polanco | Código: 2129809 | Sofia.montealegre@correounivalle.edu.co
-//   Samuel Tellez Caicedo | Código: 202540928 | samuel.tellez@correounivalle.edu.co
-//   Alejandro Murillo Renteria | Código: 202538979 | alejandro.murillo@correounivalle.edu.co
-//   Jorge Andres Rodriguez Beltran | Código: 202618237 | jorge.rodriguez.beltran@correounivalle.edu.co
-// Fecha: 02/11/2026
-
-#include "JuegoModel.h"
+﻿#include "JuegoModel.h"
 #include <fstream>
 #include <vector>
 
@@ -22,9 +12,7 @@ JuegoModel::JuegoModel()
       victoria(false) {}
 
 JuegoModel::~JuegoModel() {
-    if (tablero != nullptr) {
-        delete tablero;
-    }
+    if (tablero != nullptr) delete tablero;
     delete filaEstatica;
     delete filaRotatoria;
     delete zonaParqueo;
@@ -73,22 +61,16 @@ void JuegoModel::ejecutarCicloAbordaje() {
     bool huboMovimiento = true;
     int rotacionesSinExito = 0;
 
-    // Procesa abordajes mientras haya pasajeros en la fila rotatoria y vehículos en parqueo
     while (huboMovimiento && !filaRotatoria->estaVacia() && !zonaParqueo->getVehiculos().empty()) {
         huboMovimiento = false;
         Pasajero* pasajeroActual = filaRotatoria->obtenerEnEmbarque();
 
-        // Si el asiento en posición de embarque está vacío, rotamos hasta encontrar un pasajero
         if (pasajeroActual == nullptr) {
             filaRotatoria->rotar();
-            rotacionesSinExito++;
-            if (rotacionesSinExito < 4) {
-                huboMovimiento = true;
-            }
+            huboMovimiento = true;
             continue;
         }
 
-        // Buscar un vehículo estacionado compatible usando polimorfismo (Normal vs VIP)
         std::vector<Vehiculo*>& estacionados = zonaParqueo->getVehiculos();
         Vehiculo* vehiculoCompatible = nullptr;
 
@@ -100,24 +82,20 @@ void JuegoModel::ejecutarCicloAbordaje() {
         }
 
         if (vehiculoCompatible != nullptr) {
-            // 1. Abordar pasajero y liberar su memoria de la fila
             vehiculoCompatible->abordarPasajero();
             Pasajero* abordado = filaRotatoria->removerEnEmbarque();
             delete abordado;
 
-            // 2. Si el vehículo completó su cupo, otorgar bonificación y retirarlo del parqueo
             if (vehiculoCompatible->estaLleno()) {
                 puntaje += vehiculoCompatible->calcularBonificacion();
                 zonaParqueo->removerVehiculo(vehiculoCompatible);
                 delete vehiculoCompatible;
             }
 
-            // 3. Reponer fila rotatoria desde la fila estática y reiniciar contador de rotaciones
             rellenarFilaRotatoria();
             rotacionesSinExito = 0;
             huboMovimiento = true;
         } else {
-            // Ningún vehículo acepta al pasajero actual: rotamos la fila circular
             filaRotatoria->rotar();
             rotacionesSinExito++;
             if (rotacionesSinExito < 4) {
@@ -133,17 +111,47 @@ void JuegoModel::evaluarEstadoPartida() {
     if (tablero == nullptr) return;
 
     bool sinVehiculosEnTablero = tablero->getVehiculos().empty();
-    bool sinVehiculosEnParqueo = zonaParqueo->getVehiculos().empty();
-    bool sinPasajeros = filaEstatica->estaVacia() && filaRotatoria->estaVacia();
 
-    // Condición de victoria: todos los vehículos salieron y todos los pasajeros abordaron
-    if (sinVehiculosEnTablero && sinVehiculosEnParqueo && sinPasajeros) {
+    // Si ya salieron todos los vehículos del tablero y se vació la fila estática,
+    // realizamos un barrido final de los 4 asientos de la fila rotatoria y declaramos victoria.
+    if (sinVehiculosEnTablero && filaEstatica->estaVacia()) {
+        for (int i = 0; i < 4; ++i) {
+            Pasajero* p = filaRotatoria->obtenerEnEmbarque();
+            if (p != nullptr) {
+                for (Vehiculo* v : zonaParqueo->getVehiculos()) {
+                    if (v != nullptr && p->puedeAbordar(*v)) {
+                        v->abordarPasajero();
+                        delete filaRotatoria->removerEnEmbarque();
+                        if (v->estaLleno()) {
+                            puntaje += v->calcularBonificacion();
+                            zonaParqueo->removerVehiculo(v);
+                            delete v;
+                        }
+                        break;
+                    }
+                }
+            }
+            filaRotatoria->rotar();
+        }
+
+        // Liberar cualquier vehículo o pasajero residual en memoria
+        while (!zonaParqueo->getVehiculos().empty()) {
+            Vehiculo* v = zonaParqueo->getVehiculos().back();
+            zonaParqueo->removerVehiculo(v);
+            delete v;
+        }
+        for (int i = 0; i < 4; ++i) {
+            Pasajero* p = filaRotatoria->removerEnEmbarque();
+            if (p != nullptr) delete p;
+            filaRotatoria->rotar();
+        }
+
         juegoTerminado = true;
         victoria = true;
         return;
     }
 
-    // Condición de derrota (bloqueo): zona de parqueo llena (4/4) y ningún pasajero de la fila puede abordar
+    // Condición de derrota (bloqueo): zona de parqueo llena (4/4) y ningún pasajero puede abordar
     if (zonaParqueo->estaLlena() && !filaRotatoria->estaVacia()) {
         bool alguienPuedeAbordar = false;
         std::vector<Vehiculo*>& estacionados = zonaParqueo->getVehiculos();
@@ -170,14 +178,10 @@ void JuegoModel::evaluarEstadoPartida() {
 
 bool JuegoModel::cargarNivel(const std::string& filename) {
     std::ifstream file;
-
-    file.open(filename);
+    file.open("niveles/" + filename);
+    if (!file.is_open()) file.open(filename);
     if (!file.is_open()) file.open("./" + filename);
-    if (!file.is_open()) file.open("niveles/" + filename);
-    if (!file.is_open()) file.open("output/" + filename);
-    if (!file.is_open()) file.open("PROYECTO/" + filename);
-    if (!file.is_open()) file.open("../" + filename);
-
+    if (!file.is_open()) file.open("../niveles/" + filename);
     if (!file.is_open()) return false;
 
     int filas, cols;
@@ -186,10 +190,16 @@ bool JuegoModel::cargarNivel(const std::string& filename) {
         return false;
     }
 
-    if (tablero != nullptr) {
-        delete tablero;
-    }
+    // Reiniciar estructuras de partidas previas
+    if (tablero != nullptr) delete tablero;
+    delete filaEstatica;
+    delete filaRotatoria;
+    delete zonaParqueo;
+
     tablero = new Tablero(filas, cols);
+    filaEstatica = new FilaEstatica();
+    filaRotatoria = new FilaRotatoria();
+    zonaParqueo = new ZonaParqueo();
 
     int cantVehiculos;
     if (!(file >> cantVehiculos)) {
@@ -248,7 +258,6 @@ bool JuegoModel::cargarNivel(const std::string& filename) {
             }
             filaEstatica->agregarPasajero(new PasajeroNormal(stringToColor(colorStr)));
         } else {
-            // Compatibilidad directa con niveles existentes que solo listan el color (ej. "ROJO")
             filaEstatica->agregarPasajero(new PasajeroNormal(stringToColor(token1)));
         }
     }

@@ -6,7 +6,7 @@
 //   Samuel Tellez Caicedo | Código: 202540928 | samuel.tellez@correounivalle.edu.co
 //   Alejandro Murillo Renteria | Código: 202538979 | alejandro.murillo@correounivalle.edu.co
 //   Jorge Andres Rodriguez Beltran | Código: 202618237 | jorge.rodriguez.beltran@correounivalle.edu.co
-// Fecha: 02/11/2026
+// Fecha: 08/12/2026
 
 /*
   ==============================================================================
@@ -14,7 +14,8 @@
   ==============================================================================
   Responsabilidades:
   - Actuar como intermediario entre la entrada del jugador (Vista) y el Modelo.
-  - Procesar la selección e intento de movimiento de los vehículos por su ID.
+  - Validar la existencia del vehículo seleccionado y delegar su movimiento al
+    modelo, notificando el resultado en la vista.
 
   Colaboradores:
   - JuegoModel, JuegoView, Vehiculo
@@ -37,23 +38,23 @@ private:
     JuegoView* view;
 
 public:
-    JuegoController(JuegoModel* m, JuegoView* v) : model(m), view(v) {}
+    /**
+     * @brief Constructor del controlador MVC.
+     * @param m Puntero al modelo del juego.
+     * @param v Puntero a la vista en consola.
+     */
+    JuegoController(JuegoModel* m, JuegoView* v);
 
-    void iniciarJuego() {
-        if (!model || !view) return;
-        view->mostrarMenuPrincipal();
-    }
+    /**
+     * @brief Inicia la presentación del menú principal.
+     */
+    void iniciarJuego();
 
-    void seleccionarYMoverVehiculo(int id) {
-        if (!model) return;
-        Vehiculo* v = model->getTablero()->buscarVehiculoPorId(id);
-        if (v && model->getTablero()->caminoDespejadoHastaSalida(v)) {
-            if (model->getZonaParqueo()->agregarVehiculo(v)) {
-                model->getTablero()->removerVehiculo(v);
-                model->ejecutarCicloAbordaje();
-            }
-        }
-    }
+    /**
+     * @brief Procesa el intento de mover un vehículo hacia la zona de parqueo.
+     * @param id Identificador único del vehículo seleccionado por el usuario.
+     */
+    void seleccionarYMoverVehiculo(int id);
 };
 
 #endif
