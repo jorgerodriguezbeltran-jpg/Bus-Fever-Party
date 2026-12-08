@@ -24,6 +24,7 @@ El proyecto implementa el patrón **Modelo-Vista-Controlador (MVC)** en C++:
 * `/src`: Archivos de código fuente `.h` y `.cpp`.
 * `/niveles`: Archivos de configuración planos `.txt`.
 * `/docs`: Documentación técnica e Historias de Usuario.
+* `/tests`: Pruebas.
 
 ---
 
