@@ -1,4 +1,4 @@
-# Informe Técnico — Bus Fever Party!
+# Bus Fever Party!
 
 **Curso:** Fundamentos de Programación Orientada a Objetos (FPOO)  
 **Institución:** Universidad del Valle — Facultad de Ingeniería  
